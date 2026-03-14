@@ -1,0 +1,29 @@
+{
+    "manifest_version": 3,
+    "name": "F&O AI Assistant",
+    "version": "1.0",
+    "description": "AI-powered prediction tool for Futures and Options trading.",
+    "permissions": [
+        "storage",
+        "activeTab"
+    ],
+    "host_permissions": [
+        "*://*.groww.in/*",
+        "http://localhost:5000/*",
+        "http://localhost:8000/*" 
+    ],
+    "background": {
+        "service_worker": "background.js"
+    },
+    "content_scripts": [
+        {
+            "matches": ["*://*.groww.in/*"],
+            "js": ["content.js"],
+            "run_at": "document_end"
+        }
+    ],
+    "action": {
+        "default_title": "Open F&O Assistant",
+        "default_popup": "sidepanel.html"
+    }
+}

@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F&amp;O Expert</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0c10;
+            --surface: #141720;
+            --surface-2: #1a1f2e;
+            --surface-3: #222838;
+            --buy: #00E676;
+            --buy-dim: rgba(0, 230, 118, 0.15);
+            --buy-glow: rgba(0, 230, 118, 0.4);
+            --sell: #FF4757;
+            --sell-dim: rgba(255, 71, 87, 0.15);
+            --sell-glow: rgba(255, 71, 87, 0.4);
+            --amber: #FFB300;
+            --amber-dim: rgba(255, 179, 0, 0.15);
+            --text: #FFFFFF;
+            --text-2: #B0B8C9;
+            --text-3: #6B7280;
+            --border: #2A2F3E;
+            --accent: #6C5CE7;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            width: 380px;
+            min-height: 580px;
+            overflow-x: hidden;
+            padding: 16px;
+        }
+
+        /* Header */
+        .header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding-bottom: 14px; margin-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; }
+        .brand-dot {
+            width: 10px; height: 10px; border-radius: 50%;
+            background: var(--buy);
+            box-shadow: 0 0 12px var(--buy-glow);
+            animation: pulse 2s infinite;
+        }
+        .brand-name {
+            font-size: 1.1rem; font-weight: 700; letter-spacing: -0.3px;
+        }
+        .brand-name em { font-style: normal; color: var(--text-2); font-weight: 500; }
+        .brand-badge {
+            font-size: 0.6rem; background: var(--accent); color: white;
+            padding: 2px 8px; border-radius: 10px; font-weight: 600;
+            letter-spacing: 0.5px; text-transform: uppercase;
+        }
+
+        /* Active Contract Card */
+        .ticker-card {
+            background: var(--surface); border-radius: 14px;
+            padding: 16px; margin-bottom: 12px;
+            border: 1px solid var(--border);
+        }
+        .ticker-row { display: flex; align-items: flex-end; justify-content: space-between; }
+        .ticker-label {
+            font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1.5px;
+            color: var(--text-3); font-weight: 600; margin-bottom: 4px;
+        }
+        .ticker-symbol { font-size: 1.15rem; font-weight: 700; }
+        .ticker-price {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.6rem; font-weight: 600; color: var(--buy);
+            text-shadow: 0 0 20px var(--buy-glow);
+            transition: all 0.3s ease;
+        }
+
+        /* Analyze Button */
+        .analyze-btn {
+            width: 100%; padding: 13px; border-radius: 10px;
+            border: none; cursor: pointer;
+            font-family: 'Outfit', sans-serif; font-size: 0.9rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 1px;
+            background: linear-gradient(135deg, var(--accent), #8B5CF6);
+            color: white; position: relative; overflow: hidden;
+            transition: all 0.3s ease; margin-bottom: 14px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 4px 15px rgba(108, 92, 231, 0.3);
+        }
+        .analyze-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(108, 92, 231, 0.4); }
+        .analyze-btn:active { transform: translateY(1px); }
+        .analyze-btn:disabled { background: var(--surface-2); color: var(--text-3); box-shadow: none; cursor: not-allowed; }
+        .loader { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.2); border-top-color: white; border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+
+        /* Signal Badge */
+        .signal-section { display: none; animation: fadeIn 0.5s ease; }
+        .signal-badge {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 14px 16px; border-radius: 12px; margin-bottom: 12px;
+        }
+        
+        /* Contract Recommendation Box */
+        .contract-box {
+            background: linear-gradient(135deg, rgba(108, 92, 231, 0.15) 0%, rgba(108, 92, 231, 0.05) 100%);
+            border: 1px solid rgba(108, 92, 231, 0.4);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            display: flex; flex-direction: column; gap: 4px;
+        }
+        .contract-label {
+            font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1.5px;
+            color: #8B5CF6; font-weight: 700;
+        }
+        .contract-name {
+            font-size: 1.1rem; font-weight: 800; color: #fff;
+        }
+        .contract-bottom { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+        .contract-action {
+            display: inline-block; padding: 3px 10px; border-radius: 6px;
+            font-size: 0.75rem; font-weight: 800; text-transform: uppercase;
+        }
+        .contract-action.buy { background: var(--buy); color: #000; }
+        .contract-action.sell { background: var(--sell); color: #fff; }
+        .contract-action.hold { background: var(--amber); color: #000; }
+
+        /* Smart Money Flow */
+        .smart-money-box {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.4) 0%, rgba(15, 23, 42, 0.6) 100%);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 12px;
+            display: none; /* Shown dynamically */
+        }
+        .smart-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .smart-row:last-child { margin-bottom: 0; }
+        .pcr-label { font-size: 0.75rem; color: var(--text-2); font-weight: 600; }
+        .pcr-value { font-family: 'JetBrains Mono', monospace; font-size: 1.1rem; font-weight: 800; }
+        .oi-wall { font-size: 0.8rem; font-family: 'JetBrains Mono', monospace; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+        .oi-wall.res { background: rgba(255,71,87,0.1); border: 1px solid rgba(255,71,87,0.3); color: var(--sell); }
+        .oi-wall.sup { background: rgba(0,230,118,0.1); border: 1px solid rgba(0,230,118,0.3); color: var(--buy); }
+
+        .signal-badge.buy { background: var(--buy-dim); border: 1px solid rgba(0,230,118,0.3); }
+        .signal-badge.sell { background: var(--sell-dim); border: 1px solid rgba(255,71,87,0.3); }
+        .signal-badge.neutral { background: var(--amber-dim); border: 1px solid rgba(255,179,0,0.3); }
+        .signal-left { display: flex; align-items: center; gap: 10px; }
+        .signal-icon { font-size: 1.5rem; }
+        .signal-text { font-size: 1.1rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+        .signal-badge.buy .signal-text { color: var(--buy); }
+        .signal-badge.sell .signal-text { color: var(--sell); }
+        .signal-badge.neutral .signal-text { color: var(--amber); }
+
+        /* Confidence Ring */
+        .confidence-ring {
+            width: 44px; height: 44px; position: relative;
+        }
+        .confidence-ring svg { transform: rotate(-90deg); }
+        .confidence-ring .bg { stroke: var(--surface-3); }
+        .confidence-ring .fill { transition: stroke-dashoffset 1s ease; }
+        .confidence-value {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; font-weight: 600;
+        }
+
+        /* Levels Grid */
+        .levels-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 14px; padding: 14px; margin-bottom: 12px;
+        }
+        .levels-title {
+            font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1.5px;
+            color: var(--text-3); font-weight: 600; margin-bottom: 12px;
+        }
+        .level-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+        .level-row:last-child { border-bottom: none; }
+        .level-label {
+            font-size: 0.8rem; font-weight: 600; display: flex; align-items: center; gap: 6px;
+        }
+        .level-dot {
+            width: 6px; height: 6px; border-radius: 50%;
+        }
+        .level-dot.entry { background: var(--accent); }
+        .level-dot.sl { background: var(--sell); }
+        .level-dot.t1 { background: var(--buy); opacity: 0.6; }
+        .level-dot.t2 { background: var(--buy); opacity: 0.8; }
+        .level-dot.t3 { background: var(--buy); }
+        .level-dot.sup { background: var(--amber); opacity: 0.7; }
+        .level-dot.res { background: var(--amber); }
+        .level-price {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem; font-weight: 600;
+        }
+        .level-price.buy-color { color: var(--buy); }
+        .level-price.sell-color { color: var(--sell); }
+        .level-price.accent-color { color: var(--accent); }
+        .level-price.amber-color { color: var(--amber); }
+
+        /* Risk-Reward + Key Zones Row */
+        .meta-row {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+            margin-bottom: 12px;
+        }
+        .meta-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 12px; padding: 12px; text-align: center;
+        }
+        .meta-label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-3); margin-bottom: 6px; }
+        .meta-value { font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 700; color: var(--buy); }
+
+        /* Reasoning Box */
+        .reasoning-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 14px; padding: 14px; margin-bottom: 12px;
+        }
+        .reasoning-title {
+            font-size: 0.65rem; text-transform: uppercase; letter-spacing: 1.5px;
+            color: var(--text-3); font-weight: 600; margin-bottom: 8px;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .reasoning-text {
+            font-size: 0.82rem; line-height: 1.55; color: var(--text-2);
+        }
+
+        /* Waiting State */
+        .waiting-msg {
+            text-align: center; padding: 30px 20px;
+            color: var(--text-3); font-size: 0.85rem; line-height: 1.6;
+        }
+        .waiting-msg .emoji { font-size: 2rem; margin-bottom: 10px; display: block; }
+
+        /* Execute Button */
+        .execute-section { display: none; margin-bottom: 12px; }
+        .execute-btn {
+            width: 100%; padding: 13px; border-radius: 10px;
+            border: none; cursor: pointer;
+            font-family: 'Outfit', sans-serif; font-size: 0.9rem; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: all 0.3s ease;
+        }
+        .execute-btn.buy-btn {
+            background: linear-gradient(135deg, var(--buy), #00C853);
+            color: #000; box-shadow: 0 4px 15px var(--buy-glow);
+        }
+        .execute-btn.sell-btn {
+            background: linear-gradient(135deg, var(--sell), #E53935);
+            color: white; box-shadow: 0 4px 15px var(--sell-glow);
+        }
+        .execute-btn:hover { transform: translateY(-1px); }
+        .execute-btn:disabled { background: var(--surface-2); color: var(--text-3); box-shadow: none; }
+
+        /* Status Bar */
+        .status-bar {
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            padding-top: 12px; border-top: 1px solid var(--border);
+            margin-top: auto;
+        }
+        .status-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); }
+        .status-dot.active { background: var(--buy); box-shadow: 0 0 6px var(--buy-glow); }
+        .status-text {
+            font-size: 0.7rem; color: var(--text-3);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Animations */
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 var(--buy-glow); }
+            70% { box-shadow: 0 0 0 8px rgba(0,230,118,0); }
+            100% { box-shadow: 0 0 0 0 rgba(0,230,118,0); }
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: var(--bg); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="brand">
+            <div class="brand-dot" id="live-indicator"></div>
+            <div class="brand-name">F&O <em>Expert AI</em></div>
+        </div>
+        <div class="brand-badge">Pro</div>
+    </div>
+
+    <!-- Active Ticker -->
+    <div class="ticker-card">
+        <div class="ticker-row">
+            <div class="ticker-info">
+                <div class="ticker-label">Active Instrument</div>
+                <div class="ticker-symbol" id="symbol">Scanning...</div>
+            </div>
+            <div class="ticker-price" id="ltp">0.00</div>
+        </div>
+    </div>
+
+    <!-- Analyze Button -->
+    <button class="analyze-btn" id="analyze-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Analyze &amp; Get Levels
+        <div class="loader" id="ai-loader"></div>
+    </button>
+
+    <!-- Waiting State -->
+    <div id="waiting-state" class="waiting-msg">
+        <span class="emoji">📊</span>
+        Open any Stock, F&O, or Index chart on Groww.<br>
+        The AI will provide expert entry/exit levels.
+    </div>
+
+    <!-- Signal Section (hidden until analysis) -->
+    <div id="signal-section" class="signal-section">
+
+        <!-- Signal Badge -->
+        <div class="signal-badge" id="signal-badge">
+            <div class="signal-left">
+                <span class="signal-icon" id="signal-icon">🟢</span>
+                <span class="signal-text" id="signal-text">STRONG BUY</span>
+            </div>
+            <div class="confidence-ring" id="confidence-ring">
+                <svg width="44" height="44" viewBox="0 0 44 44">
+                    <circle class="bg" cx="22" cy="22" r="18" fill="none" stroke-width="4"/>
+                    <circle class="fill" id="conf-fill" cx="22" cy="22" r="18" fill="none" stroke-width="4" stroke-linecap="round"
+                        stroke-dasharray="113.1" stroke-dashoffset="113.1"/>
+                </svg>
+                <span class="confidence-value" id="conf-value">0%</span>
+            </div>
+        </div>
+
+        <!-- Contract Recommendation -->
+        <div class="contract-box" id="contract-box" style="display: none;">
+            <div class="contract-label">⚡ Optimal Contract</div>
+            <div class="contract-name" id="contract-name">—</div>
+            <div class="contract-action" id="contract-action">WAIT</div>
+        </div>
+
+        <!-- Smart Money Flow (Live OI) -->
+        <div class="smart-money-box" id="smart-money-box">
+            <div class="smart-row">
+                <span class="pcr-label">Put-Call Ratio (PCR)</span>
+                <span class="pcr-value" id="pcr-value">—</span>
+            </div>
+            <div class="smart-row">
+                <span class="pcr-label">OI Resistance (CE)</span>
+                <span class="oi-wall res" id="oi-res">—</span>
+            </div>
+            <div class="smart-row">
+                <span class="pcr-label">OI Support (PE)</span>
+                <span class="oi-wall sup" id="oi-sup">—</span>
+            </div>
+        </div>
+
+        <!-- Price Levels -->
+        <div class="levels-card">
+            <div class="levels-title">📍 Trading Levels</div>
+            <div class="level-row">
+                <span class="level-label"><span class="level-dot entry"></span> Entry</span>
+                <span class="level-price accent-color" id="lvl-entry">—</span>
+            </div>
+            <div class="level-row">
+                <span class="level-label"><span class="level-dot sl"></span> Stop Loss</span>
+                <span class="level-price sell-color" id="lvl-sl">—</span>
+            </div>
+            <div class="level-row">
+                <span class="level-label"><span class="level-dot t1"></span> Target 1</span>
+                <span class="level-price buy-color" id="lvl-t1">—</span>
+            </div>
+            <div class="level-row">
+                <span class="level-label"><span class="level-dot t2"></span> Target 2</span>
+                <span class="level-price buy-color" id="lvl-t2">—</span>
+            </div>
+            <div class="level-row">
+                <span class="level-label"><span class="level-dot t3"></span> Target 3</span>
+                <span class="level-price buy-color" id="lvl-t3">—</span>
+            </div>
+        </div>
+
+        <!-- Risk-Reward + Key Levels -->
+        <div class="meta-row">
+            <div class="meta-card">
+                <div class="meta-label">Risk : Reward</div>
+                <div class="meta-value" id="rr-value">—</div>
+            </div>
+            <div class="meta-card">
+                <div class="meta-label">Confidence</div>
+                <div class="meta-value" id="conf-pct">—</div>
+            </div>
+        </div>
+
+        <div class="meta-row">
+            <div class="meta-card">
+                <div class="meta-label">Support</div>
+                <div class="meta-value amber-color" id="lvl-support" style="color: var(--amber);">—</div>
+            </div>
+            <div class="meta-card">
+                <div class="meta-label">Resistance</div>
+                <div class="meta-value amber-color" id="lvl-resistance" style="color: var(--amber);">—</div>
+            </div>
+        </div>
+
+        <!-- Expert Reasoning -->
+        <div class="reasoning-card">
+            <div class="reasoning-title">🧠 Expert Analysis</div>
+            <div class="reasoning-text" id="reasoning-text">—</div>
+        </div>
+
+        <!-- Execute Button -->
+        <div class="execute-section" id="execute-section">
+            <button class="execute-btn buy-btn" id="execute-btn">
+                Execute Trade <div class="loader" id="exec-loader"></div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div class="status-dot" id="status-dot"></div>
+        <span class="status-text" id="status-text">Engine Ready</span>
+    </div>
+
+    <script src="sidepanel.js"></script>
+</body>
+</html>

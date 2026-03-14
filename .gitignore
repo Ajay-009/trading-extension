@@ -1,0 +1,19 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.env
+backend/.env
+
+# Node / Extension
+node_modules/
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+.gemini/
+.agent/
+.agents/
+brain/
+*.log
